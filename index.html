@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HubLens · hub genes from a STRING network</title>
+  <meta name="description" content="Upload a STRING interaction file and get the hub gene network and a ranked table." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Anek+Latin:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="top">
+    <span class="brand">HubLens</span>
+    <button id="newFile" class="link" hidden>Upload another file</button>
+  </header>
+
+  <!-- 1. upload -->
+  <main id="landing" class="landing">
+    <h1>Find the hub genes in your network</h1>
+    <p class="lede">Upload the interaction file from STRING. You get the hub gene network and a ranked table.</p>
+    <label id="drop" class="drop">
+      <input id="file" type="file" accept=".tsv,.txt,.csv,.sif" hidden />
+      <strong>Choose a file</strong>
+      <span>or drop <code>string_interactions.tsv</code> here</span>
+    </label>
+    <p id="error" class="error" hidden></p>
+    <p class="small"><button id="example" class="link">Try an example network</button></p>
+    <p class="small muted">The file stays on your computer. Nothing is uploaded.</p>
+  </main>
+
+  <!-- 2. result -->
+  <main id="work" class="work" hidden>
+    <p id="fileInfo" class="fileinfo"></p>
+
+    <section>
+      <h2>Hub genes</h2>
+      <div class="controls">
+        <label>Method <select id="method"></select></label>
+        <label>Top <select id="top"></select></label>
+        <label>Show <select id="show">
+          <option value="hubs">Hub genes only</option>
+          <option value="all">Whole network</option>
+        </select></label>
+      </div>
+      <p id="note1" class="note" hidden></p>
+      <div class="result">
+        <figure>
+          <canvas id="net1"></canvas>
+          <figcaption><span class="ramp"></span><span id="ramp1"></span></figcaption>
+        </figure>
+        <div class="tablebox"><table id="table1"></table></div>
+      </div>
+      <div class="actions">
+        <button id="csv1" class="btn primary">Download CSV</button>
+        <button id="img1" class="btn">Save image…</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Consensus hub genes</h2>
+      <p class="muted">Genes that several methods agree on.</p>
+      <button id="openConsensus" class="btn">Choose methods</button>
+      <div id="picker" hidden>
+        <div id="checks" class="checks"></div>
+        <div class="actions">
+          <button id="runConsensus" class="btn primary">Find consensus hub genes</button>
+          <button id="checkAll" class="link">Select all</button>
+          <button id="checkNone" class="link">Clear</button>
+        </div>
+        <p id="note2" class="note" hidden></p>
+      </div>
+      <div id="consensusOut" hidden>
+        <div class="result">
+          <figure>
+            <canvas id="net2"></canvas>
+            <figcaption><span class="ramp"></span><span id="ramp2"></span></figcaption>
+          </figure>
+          <div class="tablebox"><table id="table2"></table></div>
+        </div>
+        <div class="actions">
+          <button id="csv2" class="btn primary">Download CSV</button>
+          <button id="img2" class="btn">Save image…</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <dialog id="imageDialog">
+    <h2>Save image</h2>
+    <div class="form">
+      <label>Format
+        <select id="imgFormat">
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+          <option value="tiff">TIFF</option>
+          <option value="svg">SVG (vector)</option>
+        </select>
+      </label>
+      <label>Resolution
+        <span class="row">
+          <select id="imgDpi">
+            <option value="72">72 dpi (screen)</option>
+            <option value="150">150 dpi</option>
+            <option value="300" selected>300 dpi (print)</option>
+            <option value="600">600 dpi (fine print)</option>
+            <option value="custom">Other…</option>
+          </select>
+          <input id="imgDpiCustom" type="number" min="10" max="2400" step="1" value="1200" aria-label="Resolution in dpi" hidden />
+        </span>
+      </label>
+      <label>Width <input id="imgW" type="number" min="0" step="any" /></label>
+      <label>Height <input id="imgH" type="number" min="0" step="any" /></label>
+      <label>Unit <select id="imgUnit"></select></label>
+      <label>Background
+        <select id="imgBg">
+          <option value="white">White</option>
+          <option value="clear">None (transparent)</option>
+        </select>
+      </label>
+      <label class="check"><input id="imgLock" type="checkbox" checked /> Keep the shape of the picture on screen</label>
+    </div>
+    <p id="imgInfo" class="note"></p>
+    <div class="actions end">
+      <button id="imgCancel" class="btn">Cancel</button>
+      <button id="imgSave" class="btn primary">Save image</button>
+    </div>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

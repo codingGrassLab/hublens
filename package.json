@@ -1,0 +1,26 @@
+{
+  "name": "hublens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "fixtures": "python python/make_fixtures.py",
+    "test:py": "python python/tests/test_core.py"
+  },
+  "devDependencies": {
+    "@types/d3-force": "^3.0.10",
+    "@types/node": "^26.6.11",
+    "pyodide": "^314.0.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "d3-force": "^3.0.1"
+  },
+  "license": "MIT"
+}
