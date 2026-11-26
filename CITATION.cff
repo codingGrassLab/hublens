@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use HubLens, please cite it as below."
 title: "HubLens: hub genes from a STRING network, in your browser"
-abstract: "HubLens ranks the hub genes of a STRING protein-protein interaction network in the browser. A STRING export (or any list of gene pairs) is scored with 18 network methods, and the results are combined into consensus hub genes and the genes in the top N of every chosen method. Network images can be saved as PNG, JPG, TIFF or SVG at any size and resolution, and ranked tables as CSV. Scores come from NetworkX and the R package cograph, run in the browser through Pyodide and webR, and from four methods written from their published definitions; nothing is uploaded."
+abstract: "Hub gene ranking for STRING networks in the browser: 18 methods, consensus hub genes, network images and CSV tables."
 type: software
 authors:
   - family-names: Chowdhury
