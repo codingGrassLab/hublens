@@ -91,7 +91,7 @@ MIT. See [LICENSE](LICENSE). The example network comes from STRING [11], which i
 ## References
 
 1. Hagberg AA, Schult DA, Swart PJ. Exploring network structure, dynamics, and function using NetworkX. Proceedings of the 7th Python in Science Conference (SciPy 2008): 11–15. doi:10.25080/TCWV9851
-2. Saqr M, López-Pernas S. cograph: Analysis and Visualization of Complex Networks. R package, CRAN, 2026. doi:10.32614/CRAN.package.cograph
+2. Saqr M, López-Pernas S (2026). cograph: Analysis and Visualization of Complex Networks. R package version 2.7.17. doi:10.32614/CRAN.package.cograph. https://github.com/sonsoleslp/cograph
 3. Chin C-H, Chen S-H, Wu H-H, Ho C-W, Ko M-T, Lin C-Y. cytoHubba: identifying hub objects and sub-networks from complex interactome. BMC Systems Biology 2014; 8(Suppl 4): S11. doi:10.1186/1752-0509-8-S4-S11
 4. Lin C-Y, Chin C-H, Wu H-H, Chen S-H, Ho C-W, Ko M-T. Hubba: hub objects analyzer—a framework of interactome hubs identification for network biology. Nucleic Acids Research 2008; 36(Web Server issue): W438–W443. doi:10.1093/nar/gkn257
 5. Chin C-S, Samanta MP. Global snapshot of a protein interaction network—a percolation based approach. Bioinformatics 2003; 19(18): 2413–2419. doi:10.1093/bioinformatics/btg339
