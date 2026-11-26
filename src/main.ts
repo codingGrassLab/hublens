@@ -177,19 +177,6 @@ function csvSingle(): string {
   const m = method(), r = S.ranks[m]!, val = S.values[m]!;
   return lines([["Rank", "Gene", m], ...hubs1.map((v) => [r[v], S.nodes[v], val[v]])]);
 }
-/** Each chosen method's top N side by side, and the genes common to all of them. */
-function csvEach(): string {
-  const top = topN();
-  const lists = S.used.map((m) => {
-    const r = S.ranks[m]!;
-    return r.map((_, v) => v).filter((v) => r[v] <= top).sort((a, b) => r[a] - r[b] || a - b).map((v) => S.nodes[v]);
-  });
-  const common = cons ? cons.common.map((v) => S.nodes[v]) : [];
-  const rows = Math.max(common.length, ...lists.map((l) => l.length));
-  const out: Array<Array<string | number>> = [["Row", ...S.used.map((m) => `${m} top ${top}`), `In the top ${top} of all ${S.used.length}`]];
-  for (let i = 0; i < rows; i++) out.push([i + 1, ...lists.map((l) => l[i] ?? ""), common[i] ?? ""]);
-  return lines(out);
-}
 function csvConsensus(list: number[] = hubs2): string {
   const head = ["Rank", "Gene", "Votes", "Methods", "Mean rank", ...S.used.map((m) => `${m} rank`)];
   return lines([head, ...list.map((v, i) => [i + 1, S.nodes[v], cons!.votes[v], S.used.length, cons!.mean_rank[v].toFixed(3), ...S.used.map((m) => S.ranks[m]![v])])]);
@@ -238,7 +225,6 @@ $("img1").onclick = () => { if (hubs1.length) openImageDialog(net1, `${stem()}_$
 $("csv2").onclick = () => { if (hubs2.length) save(`${stem()}_consensus_top${hubs2.length}.csv`, new Blob([csvConsensus(hubs2)], { type: "text/csv" })); };
 $("img2").onclick = () => { if (hubs2.length) openImageDialog(net2, `${stem()}_consensus_top${hubs2.length}`); };
 $("csv4").onclick = () => { if (hubs3.length) save(`${stem()}_common_top${topN()}.csv`, new Blob([csvConsensus(hubs3)], { type: "text/csv" })); };
-$("csv3").onclick = () => { if (S.used.length) save(`${stem()}_each_method_top${topN()}.csv`, new Blob([csvEach()], { type: "text/csv" })); };
 $("img3").onclick = () => { if (hubs3.length) openImageDialog(net3, `${stem()}_common_top${topN()}`); };
 
 const input = $<HTMLInputElement>("file"), drop = $("drop");
@@ -253,4 +239,4 @@ $("example").onclick = async () => {
 };
 $("newFile").onclick = () => { $("work").hidden = true; $("landing").hidden = false; $("newFile").hidden = true; $("error").hidden = true; window.scrollTo(0, 0); };
 
-if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__hublens = { S, net1, net2, net3, loadText, csvSingle, csvConsensus, csvEach, buildImage };
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__hublens = { S, net1, net2, net3, loadText, csvSingle, csvConsensus, buildImage };
