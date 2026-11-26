@@ -16,7 +16,7 @@ export const methodInfo = (id: string) => METHOD_INFO.find((m) => m.id === id)!;
 
 export type Column = number[] | null;
 export interface Scored { values: Record<string, Column>; ranks: Record<string, Column>; cograph?: string }
-export interface Consensus { order: number[]; votes: number[]; mean_rank: number[] }
+export interface Consensus { order: number[]; votes: number[]; mean_rank: number[]; common: number[] }
 
 /** The part of the Pyodide interface used here. */
 export interface Pyodide {

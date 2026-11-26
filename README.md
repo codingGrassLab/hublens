@@ -8,7 +8,8 @@ Upload `string_interactions.tsv` from STRING (or any two-column list of gene pai
 
 - the hub gene network as an image: PNG, JPG, TIFF or SVG, at any size (inches, cm, mm or pixels), 72 to 600 dpi or another resolution, white or transparent background; the resolution is written into the file;
 - a ranked table (CSV) of the top N genes;
-- the consensus hub genes of several methods: how many of the chosen methods place a gene in their top N.
+- the consensus hub genes of several methods: how many of the chosen methods place a gene in their top N;
+- the genes in the top N of every chosen method, with their own network image and table, and a CSV of each method's top N side by side.
 
 Nothing is uploaded. The file is read and scored inside the browser tab.
 
@@ -32,7 +33,7 @@ Nothing is uploaded. The file is read and scored inside the browser tab.
 The four methods calculated by HubLens itself are written from the published definitions.
 
 - **Ranking.** A higher score ranks higher. Equal scores share a rank (1, 2, 2, 4).
-- **Consensus.** Votes are the number of chosen methods that place the gene in their top N. Genes are ordered by votes, then by mean rank across the chosen methods.
+- **Consensus.** Votes are the number of chosen methods that place the gene in their top N. Genes are ordered by votes, then by mean rank across the chosen methods. The genes common to all chosen methods are those with a vote from every method (a gene tied at the cut-off counts as in the top N).
 - **The network** is treated as undirected and unweighted. Self-interactions and repeated pairs are removed. Interaction scores are not used.
 
 ## How it runs

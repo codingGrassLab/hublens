@@ -52,6 +52,7 @@ describe("website engine = Python package", () => {
     const c = engine.consensus(Object.fromEntries(METHODS.map((m) => [m, s.ranks[m]])), 10);
     expect(c.order).toEqual(fx.consensus.order);
     expect(c.votes).toEqual(fx.consensus.votes);
+    expect(c.common).toEqual(c.order.filter((v) => c.votes[v] === METHODS.length));
     console.log(`Pyodide NetworkX ${engine.networkx}, fixture NetworkX ${fx.networkx}, cograph ${fx.cograph}`);
   }, 300000);
 

@@ -22,6 +22,7 @@ const S = {
 };
 const net1 = new NetworkView($<HTMLCanvasElement>("net1"));
 const net2 = new NetworkView($<HTMLCanvasElement>("net2"));
+const net3 = new NetworkView($<HTMLCanvasElement>("net3"));
 
 // ---------- the Python worker ----------
 const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
@@ -115,7 +116,11 @@ async function renderSingle() {
 }
 
 // ---------- consensus ----------
-let hubs2: number[] = [], cons: Consensus | null = null;
+function consensusTable(list: number[], c: Consensus, k: number): string {
+  return `<thead><tr><th class="num">Rank</th><th>Gene</th><th class="num">Votes</th><th class="num">Mean rank</th></tr></thead><tbody>` +
+    list.map((v, i) => `<tr data-id="${v}"><td class="num">${i + 1}</td><td class="gene"><span class="dot" style="background:${hubColour(i, list.length)}"></span>${esc(S.nodes[v])}</td><td class="num">${c.votes[v]} of ${k}</td><td class="num">${c.mean_rank[v].toFixed(1)}</td></tr>`).join("") + "</tbody>";
+}
+let hubs2: number[] = [], hubs3: number[] = [], cons: Consensus | null = null;
 async function renderConsensus() {
   if (!S.used.length) return;
   const used = S.used, top = topN(), nodes = S.nodes;
@@ -123,9 +128,22 @@ async function renderConsensus() {
   if (nodes !== S.nodes || used !== S.used || top !== topN()) return;
   cons = c;
   hubs2 = c.order.slice(0, top);
+  hubs3 = c.common;
   $("consensusOut").hidden = false;
   show(net2, hubs2);
   $("ramp2").textContent = `Rank 1 to ${hubs2.length} by consensus of ${used.length} methods`;
+  // genes in the top N of every chosen method: their own picture and table
+  $("commonTitle").textContent = `Genes in the top ${top} of every chosen method`;
+  $("commonInfo").textContent = hubs3.length
+    ? `${hubs3.length} ${hubs3.length === 1 ? "gene is" : "genes are"} in the top ${top} of all ${used.length} chosen methods, ordered by mean rank.`
+    : `No gene is in the top ${top} of all ${used.length} chosen methods. Try a larger number in Top, or fewer methods.`;
+  $("commonOut").hidden = !hubs3.length;
+  for (const id of ["csv4", "img3"]) $<HTMLButtonElement>(id).disabled = !hubs3.length;
+  if (hubs3.length) {
+    show(net3, hubs3);
+    $("ramp3").textContent = `${hubs3.length} ${hubs3.length === 1 ? "gene" : "genes"} in the top ${top} of all ${used.length} methods`;
+    $("table3").innerHTML = consensusTable(hubs3, c, used.length);
+  }
   $("table2").innerHTML = `<thead><tr><th class="num">Rank</th><th>Gene</th><th class="num">Votes</th><th class="num">Mean rank</th></tr></thead><tbody>` +
     hubs2.map((v, i) => `<tr data-id="${v}"><td class="num">${i + 1}</td><td class="gene"><span class="dot" style="background:${hubColour(i, hubs2.length)}"></span>${esc(S.nodes[v])}</td><td class="num">${c.votes[v]} of ${used.length}</td><td class="num">${c.mean_rank[v].toFixed(1)}</td></tr>`).join("") + "</tbody>";
 }
@@ -159,9 +177,22 @@ function csvSingle(): string {
   const m = method(), r = S.ranks[m]!, val = S.values[m]!;
   return lines([["Rank", "Gene", m], ...hubs1.map((v) => [r[v], S.nodes[v], val[v]])]);
 }
-function csvConsensus(): string {
+/** Each chosen method's top N side by side, and the genes common to all of them. */
+function csvEach(): string {
+  const top = topN();
+  const lists = S.used.map((m) => {
+    const r = S.ranks[m]!;
+    return r.map((_, v) => v).filter((v) => r[v] <= top).sort((a, b) => r[a] - r[b] || a - b).map((v) => S.nodes[v]);
+  });
+  const common = cons ? cons.common.map((v) => S.nodes[v]) : [];
+  const rows = Math.max(common.length, ...lists.map((l) => l.length));
+  const out: Array<Array<string | number>> = [["Row", ...S.used.map((m) => `${m} top ${top}`), `In the top ${top} of all ${S.used.length}`]];
+  for (let i = 0; i < rows; i++) out.push([i + 1, ...lists.map((l) => l[i] ?? ""), common[i] ?? ""]);
+  return lines(out);
+}
+function csvConsensus(list: number[] = hubs2): string {
   const head = ["Rank", "Gene", "Votes", "Methods", "Mean rank", ...S.used.map((m) => `${m} rank`)];
-  return lines([head, ...hubs2.map((v, i) => [i + 1, S.nodes[v], cons!.votes[v], S.used.length, cons!.mean_rank[v].toFixed(3), ...S.used.map((m) => S.ranks[m]![v])])]);
+  return lines([head, ...list.map((v, i) => [i + 1, S.nodes[v], cons!.votes[v], S.used.length, cons!.mean_rank[v].toFixed(3), ...S.used.map((m) => S.ranks[m]![v])])]);
 }
 
 // ---------- file ----------
@@ -175,7 +206,7 @@ function loadText(name: string, text: string) {
     if (g.edges.length === 0) throw new Error("No interactions were found in the file.");
   } catch (e) { err.textContent = (e as Error).message; err.hidden = false; return; }
   Object.assign(S, { file: name, nodes: g.nodes, edges: g.edges, values: {}, ranks: {}, used: [] });
-  hubs2 = []; cons = null;
+  hubs2 = []; hubs3 = []; cons = null;
   $("landing").hidden = true; $("work").hidden = false; $("newFile").hidden = false;
   $("consensusOut").hidden = true; $("picker").hidden = true; $("openConsensus").hidden = false; $("note2").hidden = true;
   $("fileInfo").innerHTML = `<b>${esc(name)}</b> · ${g.nodes.length.toLocaleString("en-US")} genes · ${g.edges.length.toLocaleString("en-US")} interactions`;
@@ -188,11 +219,11 @@ async function loadFile(f: File) { loadText(f.name, await f.text()); }
 $("method").innerHTML = METHOD_INFO.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join("");
 $("top").innerHTML = [5, 10, 15, 20, 30, 50].map((n) => `<option${n === 10 ? " selected" : ""}>${n}</option>`).join("");
 $("checks").innerHTML = METHOD_INFO.map((m) => `<label title="${esc(m.about)}"><input type="checkbox" id="c_${m.id}" />${esc(m.name)}</label>`).join("");
-link(net1, $("table1")); link(net2, $("table2"));
+link(net1, $("table1")); link(net2, $("table2")); link(net3, $("table3"));
 
 $("method").onchange = () => void renderSingle();
 $("top").onchange = () => { void renderSingle(); void renderConsensus(); };
-$("show").onchange = () => { if (hubs1.length) show(net1, hubs1); if (hubs2.length) show(net2, hubs2); };
+$("show").onchange = () => { if (hubs1.length) show(net1, hubs1); if (hubs2.length) show(net2, hubs2); if (hubs3.length) show(net3, hubs3); };
 $("openConsensus").onclick = () => {
   $("picker").hidden = false; $("openConsensus").hidden = true;
   for (const m of METHODS) $<HTMLInputElement>(`c_${m}`).checked = m === method();
@@ -204,8 +235,11 @@ $("runConsensus").onclick = () => void runConsensus();
 $("csv1").onclick = () => { if (hubs1.length) save(`${stem()}_${method()}_top${hubs1.length}.csv`, new Blob([csvSingle()], { type: "text/csv" })); };
 setUpImageDialog();
 $("img1").onclick = () => { if (hubs1.length) openImageDialog(net1, `${stem()}_${method()}_top${hubs1.length}`); };
-$("csv2").onclick = () => save(`${stem()}_consensus_top${hubs2.length}.csv`, new Blob([csvConsensus()], { type: "text/csv" }));
-$("img2").onclick = () => openImageDialog(net2, `${stem()}_consensus_top${hubs2.length}`);
+$("csv2").onclick = () => { if (hubs2.length) save(`${stem()}_consensus_top${hubs2.length}.csv`, new Blob([csvConsensus(hubs2)], { type: "text/csv" })); };
+$("img2").onclick = () => { if (hubs2.length) openImageDialog(net2, `${stem()}_consensus_top${hubs2.length}`); };
+$("csv4").onclick = () => { if (hubs3.length) save(`${stem()}_common_top${topN()}.csv`, new Blob([csvConsensus(hubs3)], { type: "text/csv" })); };
+$("csv3").onclick = () => { if (S.used.length) save(`${stem()}_each_method_top${topN()}.csv`, new Blob([csvEach()], { type: "text/csv" })); };
+$("img3").onclick = () => { if (hubs3.length) openImageDialog(net3, `${stem()}_common_top${topN()}`); };
 
 const input = $<HTMLInputElement>("file"), drop = $("drop");
 input.onchange = () => { if (input.files?.[0]) void loadFile(input.files[0]); input.value = ""; };
@@ -219,4 +253,4 @@ $("example").onclick = async () => {
 };
 $("newFile").onclick = () => { $("work").hidden = true; $("landing").hidden = false; $("newFile").hidden = true; $("error").hidden = true; window.scrollTo(0, 0); };
 
-if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__hublens = { S, net1, net2, loadText, csvSingle, csvConsensus, buildImage };
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__hublens = { S, net1, net2, net3, loadText, csvSingle, csvConsensus, csvEach, buildImage };

@@ -137,6 +137,10 @@ def test_consensus():
     assert c["votes"] == {"a": 2, "b": 1, "c": 0} and c["order"] == ["a", "b", "c"]
     assert abs(c["mean_rank"]["a"] - 4 / 3) < 1e-12
     assert core.consensus(ranks, top=2)["votes"] == {"a": 3, "b": 2, "c": 1}
+    assert c["common"] == [] and core.consensus(ranks, top=2)["common"] == ["a"]
+    assert core.consensus(ranks, top=3)["common"] == ["a", "b", "c"]
+    tied = {"m1": {"a": 1, "b": 2, "c": 2}, "m2": {"a": 2, "b": 1, "c": 3}}
+    assert core.consensus(tied, top=2)["common"] == ["a", "b"]           # c is tied at the cut-off in m1 only
 
 
 def test_json_entry_points():

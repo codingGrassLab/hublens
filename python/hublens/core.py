@@ -287,17 +287,20 @@ def rank(scores):
 
 def consensus(ranks, top=10):
     """ranks: {method: {gene: rank}}. Returns the genes ordered by votes (how many methods place
-    the gene in their top `top`), then by mean rank, then by gene order; with votes and mean rank."""
+    the gene in their top `top`), then by mean rank, then by gene order; with votes and mean rank.
+    "common" lists, in that same order, the genes that are in the top `top` of every method
+    (a gene tied at the cut-off counts as in the top)."""
     methods = [m for m in ranks if ranks[m] is not None]
     if not methods:
-        return {"order": [], "votes": {}, "mean_rank": {}}
+        return {"order": [], "votes": {}, "mean_rank": {}, "common": []}
     genes = list(ranks[methods[0]])
     votes = {v: sum(ranks[m][v] <= top for m in methods) for v in genes}
     mean = {v: sum(ranks[m][v] for m in methods) / len(methods) for v in genes}
     key = {v: float(f"{mean[v]:.{RANK_DIGITS - 1}e}") for v in genes}
     index = {v: i for i, v in enumerate(genes)}
     order = sorted(genes, key=lambda v: (-votes[v], key[v], index[v]))
-    return {"order": order, "votes": votes, "mean_rank": mean}
+    common = [v for v in order if votes[v] == len(methods)]
+    return {"order": order, "votes": votes, "mean_rank": mean, "common": common}
 
 
 # ---------- entry points used by the website (JSON in, JSON out) ----------
@@ -338,4 +341,4 @@ def consensus_json(ranks_json, top):
     ranks = {m: (None if r is None else dict(enumerate(r))) for m, r in json.loads(ranks_json).items()}
     c = consensus(ranks, int(top))
     n = len(c["order"])
-    return json.dumps({"order": c["order"], "votes": [c["votes"][v] for v in range(n)], "mean_rank": [c["mean_rank"][v] for v in range(n)]})
+    return json.dumps({"order": c["order"], "votes": [c["votes"][v] for v in range(n)], "mean_rank": [c["mean_rank"][v] for v in range(n)], "common": c["common"]})
