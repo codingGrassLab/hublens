@@ -24,7 +24,7 @@ METHODS = [m["id"] for m in METHOD_INFO]
 _INFO = {m["id"]: m for m in METHOD_INFO}
 
 def _eccentricity(G):
-    """EcCentricity (Chin et al. 2014): the share of all genes that are in the gene's connected
+    """EcCentricity (Hage and Harary 1995; as defined in Chin et al. 2014): the share of all genes that are in the gene's connected
     part, divided by the gene's eccentricity inside that part (networkx.eccentricity)."""
     n, out = G.number_of_nodes(), {}
     for part in nx.connected_components(G):
@@ -42,7 +42,7 @@ def _edge_order(G):
 
 
 def _bottleneck(G):
-    """BottleNeck (Przulj et al. 2004; Yu et al. 2007; as used by Chin et al. 2014).
+    """BottleNeck (Przulj et al. 2004; as defined in Chin et al. 2014).
     From every gene a breadth-first search tree is grown; a gene's partners are visited in the
     order of the interactions, and a gene hangs under the first gene that reached it.
     A gene scores one point for every tree in which more than a quarter of the genes of that
