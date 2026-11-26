@@ -7,6 +7,14 @@ authors:
   - family-names: Chowdhury
     given-names: Amarta
     affiliation: "Shahjalal University of Science and Technology, Bangladesh"
+doi: "10.5281/zenodo.24572855"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24572855"
+    description: "All versions (always resolves to the latest)"
+  - type: doi
+    value: "10.5281/zenodo.24572856"
+    description: "Version 1.0.0"
 repository-code: "https://github.com/codingGrassLab/hublens"
 url: "https://codinggrasslab.github.io/hublens/"
 license: MIT

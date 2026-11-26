@@ -1,5 +1,7 @@
 # HubLens
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24572855.svg)](https://doi.org/10.5281/zenodo.24572855)
+
 Hub genes from a STRING network, in your browser.
 
 **Use it here: https://codinggrasslab.github.io/hublens/**
@@ -84,6 +86,12 @@ public/example                   example STRING network (88 human genes, STRING 
 - Shuffling the rows of a file, and swapping the two genes of a row, changes no score.
 - For the example network, `core.py` inside Pyodide gives the same scores and ranks as ordinary Python for the methods that run in Python, ranks the cograph output the same way, and gives the same consensus.
 - Image files carry the size, resolution and transparency that were asked for.
+
+## How to cite
+
+Chowdhury A. HubLens: hub genes from a STRING network, in your browser. Zenodo. doi:10.5281/zenodo.24572855
+
+This DOI always points to the latest version. Version 1.0.0 has its own DOI: 10.5281/zenodo.24572856. GitHub's "Cite this repository" button gives the same citation in other formats.
 
 ## License
 
