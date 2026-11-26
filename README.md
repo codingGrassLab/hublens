@@ -89,7 +89,7 @@ public/example                   example STRING network (88 human genes, STRING 
 
 ## How to cite
 
-Chowdhury A. HubLens: hub genes from a STRING network, in your browser. Zenodo. doi:10.5281/zenodo.24572855
+Chowdhury A. HubLens: hub genes from a STRING network, in your browser. Zenodo; 2026. https://doi.org/10.5281/zenodo.24572855
 
 ## License
 
