@@ -91,8 +91,6 @@ public/example                   example STRING network (88 human genes, STRING 
 
 Chowdhury A. HubLens: hub genes from a STRING network, in your browser. Zenodo. doi:10.5281/zenodo.24572855
 
-This DOI always points to the latest version. Version 1.0.0 has its own DOI: 10.5281/zenodo.24572856. GitHub's "Cite this repository" button gives the same citation in other formats.
-
 ## License
 
 MIT. See [LICENSE](LICENSE). The example network comes from STRING [11], which is distributed under CC BY 4.0.
