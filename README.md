@@ -84,15 +84,6 @@ public/example                   example STRING network (88 human genes, STRING 
 - For the example network, `core.py` inside Pyodide gives the same scores and ranks as ordinary Python for the methods that run in Python, ranks the cograph output the same way, and gives the same consensus.
 - Image files carry the size, resolution and transparency that were asked for.
 
-## Known limits
-
-- **BottleNeck** depends on which of several equally short paths is taken. HubLens always takes them in the same (sorted) order, so its result is repeatable, but another program that takes them in a different order will give different scores for some genes.
-- **EPC** is a random procedure. The seed is fixed here, so results are repeatable; a run with other random numbers gives different values and a slightly different order.
-- **MCC** grows very fast in dense networks. cograph stores it as an ordinary number (about 16 digits), so genes whose MCC differs only beyond that share a rank.
-- **Closeness** here is the NetworkX definition. Some tools call the sum of 1 / distance "closeness"; that measure is **Harmonic** here.
-- The first use of a cograph method in a browser session downloads R and the packages cograph needs (roughly half a minute). Pyodide, webR and the packages are loaded at run time from jsDelivr, webr.r-wasm.org, cran.r-universe.dev and repo.r-wasm.org.
-- Tried on human STRING networks of 15 to 688 genes.
-
 ## License
 
 MIT. See [LICENSE](LICENSE). The example network comes from STRING [11], which is distributed under CC BY 4.0.
